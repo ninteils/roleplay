@@ -1,0 +1,170 @@
+/* Блоки программы внутри страницы Grok (все классы начинаются с rp-).
+   Нейтральные цвета считаются от цвета текста страницы (currentColor), поэтому блоки
+   уместны и в тёмной, и в светлой теме Grok. Акцент — один, приглушённый «шампань». */
+.rp-host, .rp-bar, .rp-svc, .rp-pill {
+  --rp-accent: #d6b88a;
+  --rp-on-accent: #1a150d;
+  --rp-primary: #ececee;
+  --rp-primary-h: #ffffff;
+  --rp-on-primary: #0f1012;
+  --rp-danger: #f08a7e;
+}
+html:not(.dark) :is(.rp-host, .rp-bar, .rp-svc, .rp-pill) {
+  --rp-accent: #94702f;
+  --rp-on-accent: #ffffff;
+  --rp-primary: #17181b;
+  --rp-primary-h: #000000;
+  --rp-on-primary: #ffffff;
+  --rp-danger: #c0453a;
+}
+.rp-host, .rp-bar, .rp-svc {
+  --rp-muted: color-mix(in srgb, currentColor 60%, transparent);
+  --rp-faint: color-mix(in srgb, currentColor 40%, transparent);
+  --rp-line: color-mix(in srgb, currentColor 10%, transparent);
+  --rp-line-h: color-mix(in srgb, currentColor 20%, transparent);
+  --rp-line-hh: color-mix(in srgb, currentColor 32%, transparent);
+  --rp-fill: color-mix(in srgb, currentColor 3.5%, transparent);
+  --rp-fill-h: color-mix(in srgb, currentColor 8%, transparent);
+}
+.rp-host svg, .rp-bar svg, .rp-pill svg, .rp-lightbox svg { display: block; flex: none; width: 15px; height: 15px; }
+
+/* ---------- блок с картинками под сценой ---------- */
+.rp-host { box-sizing: border-box; width: 100%; max-width: 100%; margin: 12px 0 10px; padding: 10px;
+  border: 1px solid var(--rp-line); border-radius: 14px; background: var(--rp-fill);
+  font-size: 14px; line-height: 1.4; color: inherit; text-align: left; }
+.rp-host * { box-sizing: border-box; }
+.rp-head { display: flex; align-items: center; gap: 10px; min-height: 22px; margin: 0 2px 9px; flex-wrap: wrap; }
+.rp-tag { display: inline-flex; align-items: center; gap: 7px; font-size: 11px; font-weight: 600; letter-spacing: .08em;
+  text-transform: uppercase; color: var(--rp-muted); }
+.rp-tag svg { width: 14px; height: 14px; color: var(--rp-accent); }
+.rp-status { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; font-size: 12px; color: var(--rp-muted); }
+.rp-spin { width: 13px; height: 13px; border: 2px solid var(--rp-line-h); border-top-color: var(--rp-accent);
+  border-radius: 50%; display: inline-block; animation: rp-spin .8s linear infinite; }
+@keyframes rp-spin { to { transform: rotate(360deg); } }
+.rp-error { display: flex; align-items: flex-start; gap: 8px; margin: 0 0 9px; padding: 8px 11px; border-radius: 10px;
+  font-size: 13px; color: var(--rp-danger); background: color-mix(in srgb, var(--rp-danger) 9%, transparent);
+  border: 1px solid color-mix(in srgb, var(--rp-danger) 24%, transparent); }
+.rp-error svg { margin-top: 2px; }
+
+/* варианты */
+.rp-grid { display: grid; gap: 6px; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.rp-cand, .rp-pin { position: relative; border-radius: 10px; overflow: hidden; background: var(--rp-fill-h); }
+.rp-cand { cursor: pointer; }
+.rp-cand::after, .rp-pin::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .07); transition: box-shadow .15s; }
+.rp-cand img, .rp-pin img { display: block; width: 100%; height: auto; transition: filter .2s; }
+.rp-cand:hover img { filter: brightness(1.06); }
+.rp-cand.rp-sel::after { box-shadow: inset 0 0 0 2px var(--rp-accent); }
+.rp-grid.rp-has-sel .rp-cand:not(.rp-sel) img { filter: brightness(.62) saturate(.85); }
+.rp-grid.rp-has-sel .rp-cand:not(.rp-sel):hover img { filter: brightness(.85); }
+.rp-check { position: absolute; top: 8px; right: 8px; width: 22px; height: 22px; border-radius: 50%; pointer-events: none;
+  display: flex; align-items: center; justify-content: center; color: transparent;
+  background: rgba(10, 10, 12, .35); border: 1.5px solid rgba(255, 255, 255, .85); backdrop-filter: blur(4px);
+  opacity: .75; transition: opacity .15s, background .15s, border-color .15s; }
+.rp-check svg { width: 13px; height: 13px; stroke-width: 2.6; }
+.rp-cand:hover .rp-check { opacity: 1; }
+.rp-cand.rp-sel .rp-check { opacity: 1; background: var(--rp-accent); border-color: var(--rp-accent); color: var(--rp-on-accent); }
+
+/* кнопки */
+.rp-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 10px; }
+.rp-btn { all: unset; box-sizing: border-box; display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 12px;
+  border-radius: 8px; border: 1px solid var(--rp-line-h); background: var(--rp-fill); color: inherit;
+  font-size: 13px; font-weight: 400; line-height: 1; white-space: nowrap; cursor: pointer; user-select: none;
+  transition: background .12s, border-color .12s, color .12s; }
+.rp-btn:hover { background: var(--rp-fill-h); border-color: var(--rp-line-hh); }
+.rp-btn:active { transform: translateY(.5px); }
+.rp-btn.rp-primary { background: var(--rp-primary); border-color: var(--rp-primary); color: var(--rp-on-primary); font-weight: 600; }
+.rp-btn.rp-primary:hover { background: var(--rp-primary-h); border-color: var(--rp-primary-h); }
+.rp-num { display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 5px;
+  border-radius: 9px; font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums;
+  background: color-mix(in srgb, var(--rp-on-primary) 14%, transparent); }
+/* маленькие кнопки поверх картинок — всегда тёмные, как подложка фото (после .rp-btn: там all: unset) */
+.rp-btn.rp-small { height: 26px; padding: 0 9px; gap: 5px; border-radius: 7px; font-size: 12px; color: #fff;
+  background: rgba(12, 12, 14, .6); border-color: rgba(255, 255, 255, .16); backdrop-filter: blur(6px); }
+.rp-btn.rp-small:hover { background: rgba(12, 12, 14, .82); border-color: rgba(255, 255, 255, .3); }
+.rp-btn.rp-small svg { width: 13px; height: 13px; }
+.rp-cand .rp-btn.rp-zoom { position: absolute; left: 8px; bottom: 8px; width: 28px; height: 28px; padding: 0; justify-content: center;
+  opacity: 0; transition: opacity .15s; }
+.rp-cand .rp-btn.rp-zoom svg { width: 14px; height: 14px; }
+.rp-cand:hover .rp-btn.rp-zoom { opacity: 1; }
+.rp-pin .rp-btn.rp-unpin { position: absolute; top: 8px; right: 8px; opacity: 0; transition: opacity .15s; }
+.rp-pin:hover .rp-btn.rp-unpin { opacity: 1; }
+.rp-hint { font-size: 12px; color: var(--rp-muted); padding: 0 4px; }
+.rp-hint.rp-warn { color: var(--rp-danger); }
+
+/* закреплённые */
+.rp-pins { display: grid; gap: 6px; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+.rp-pins.rp-one { grid-template-columns: minmax(0, 560px); }
+.rp-actions + .rp-pins, .rp-grid + .rp-pins { margin-top: 12px; }
+.rp-pin { cursor: zoom-in; min-height: 60px; }
+.rp-pin > .rp-hint { display: flex; align-items: center; justify-content: center; min-height: 120px; }
+
+/* промт */
+.rp-prompt { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--rp-line); }
+.rp-prompt summary { list-style: none; display: inline-flex; align-items: center; gap: 6px; padding: 2px 4px 2px 2px;
+  font-size: 12px; color: var(--rp-muted); cursor: pointer; user-select: none; }
+.rp-prompt summary::-webkit-details-marker { display: none; }
+.rp-prompt summary::marker { content: ''; }
+.rp-prompt summary:hover { color: inherit; }
+.rp-prompt summary svg { width: 13px; height: 13px; transition: transform .15s; }
+.rp-prompt[open] summary svg { transform: rotate(90deg); }
+.rp-prompt textarea { display: block; width: 100%; min-height: 76px; margin: 8px 0; padding: 9px 11px; border-radius: 10px;
+  border: 1px solid var(--rp-line-h); background: var(--rp-fill); color: inherit; font: 12.5px/1.5 "Cascadia Mono", Consolas, monospace;
+  resize: vertical; outline: none; transition: border-color .12s, box-shadow .12s; }
+.rp-prompt textarea:focus { border-color: color-mix(in srgb, var(--rp-accent) 70%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--rp-accent) 16%, transparent); }
+.rp-prompt .rp-hint { display: block; padding: 0 2px; margin: 0 0 8px; line-height: 1.45; }
+
+/* ---------- свёрнутое служебное сообщение ---------- */
+.rp-svc { box-sizing: border-box; display: inline-flex; align-items: center; gap: 8px; width: fit-content; align-self: flex-start;
+  margin: 0 0 6px; padding: 3px 11px 3px 10px; border: 1px solid var(--rp-line); border-radius: 999px;
+  font-size: 12px; line-height: 1.4; color: var(--rp-muted); cursor: pointer; user-select: none; text-align: left;
+  transition: color .12s, border-color .12s, background .12s; }
+.rp-svc::before { content: ''; width: 5px; height: 5px; margin: 0 1px 0 0; border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor; transform: rotate(-45deg); transition: transform .15s; }
+.rp-svc.rp-open::before { transform: translateY(-2px) rotate(45deg); }
+.rp-svc:hover { color: inherit; border-color: var(--rp-line-h); background: var(--rp-fill); }
+
+/* ---------- кнопка «Картинка» под ответом Grok ---------- */
+.rp-bar { display: flex; align-items: center; gap: 10px; margin: 10px 0 4px; }
+.rp-bar .rp-picbtn { height: 32px; padding: 0 14px 0 12px; border-radius: 999px; }
+.rp-bar .rp-picbtn svg { color: var(--rp-accent); width: 16px; height: 16px; }
+.rp-kbd { display: inline-flex; gap: 3px; }
+.rp-kbd kbd { font: 600 10.5px/1 "Segoe UI", system-ui, sans-serif; color: var(--rp-muted); padding: 3px 5px 2px;
+  border: 1px solid var(--rp-line-h); border-bottom-width: 2px; border-radius: 5px; background: transparent; }
+
+/* ---------- плашка «Картинки готовы» ---------- */
+.rp-pill { position: fixed; z-index: 2147483000; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 8px;
+  height: 36px; padding: 0 16px 0 12px; border-radius: 999px; background: var(--rp-primary); color: var(--rp-on-primary);
+  font-size: 13px; font-weight: 600; line-height: 1; cursor: pointer; user-select: none; white-space: nowrap;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .35), 0 0 0 1px rgba(255, 255, 255, .06); animation: rp-pop .22s cubic-bezier(.2, .8, .2, 1); }
+.rp-pill:hover { background: var(--rp-primary-h); }
+.rp-pill svg { width: 16px; height: 16px; }
+.rp-pill .rp-pill-sub { font-weight: 500; opacity: .55; }
+@keyframes rp-pop { from { opacity: 0; transform: translate(-50%, 6px); } to { opacity: 1; transform: translate(-50%, 0); } }
+
+[data-rp-hidden="1"] { display: none !important; }
+.rp-flash { animation: rp-flash 1.8s ease; }
+@keyframes rp-flash { 0%, 55% { box-shadow: 0 0 0 2px var(--rp-accent); } 100% { box-shadow: 0 0 0 2px transparent; } }
+
+/* ---------- просмотр крупно ---------- */
+.rp-lightbox { position: fixed; inset: 0; z-index: 2147483646; display: flex; align-items: center; justify-content: center;
+  background: rgba(7, 7, 9, .92); backdrop-filter: blur(12px); cursor: zoom-out; color: #ececee;
+  font: 13px/1.4 "Segoe UI", system-ui, sans-serif; animation: rp-fade .16s ease; }
+@keyframes rp-fade { from { opacity: 0; } to { opacity: 1; } }
+.rp-lightbox img { max-width: 94vw; max-height: calc(100vh - 128px); object-fit: contain; border-radius: 8px;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, .65), 0 0 0 1px rgba(255, 255, 255, .06); }
+.rp-lightbox.rp-multi img { max-width: calc(100vw - 168px); }
+.rp-lb-cap { position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 14px;
+  padding: 7px 14px; border-radius: 999px; background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .1);
+  font-size: 12px; color: rgba(255, 255, 255, .6); white-space: nowrap; cursor: default; }
+.rp-lb-cap b { color: #fff; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: .02em; }
+.rp-lb-btn { all: unset; box-sizing: border-box; position: absolute; display: flex; align-items: center; justify-content: center;
+  width: 44px; height: 44px; border-radius: 50%; color: #fff; cursor: pointer;
+  background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .12); transition: background .15s, border-color .15s; }
+.rp-lb-btn:hover { background: rgba(255, 255, 255, .14); border-color: rgba(255, 255, 255, .24); }
+.rp-lightbox .rp-lb-btn svg { width: 20px; height: 20px; }
+.rp-lb-prev { left: 28px; top: 50%; transform: translateY(-50%); }
+.rp-lb-next { right: 28px; top: 50%; transform: translateY(-50%); }
+.rp-lb-close { top: 20px; right: 24px; width: 40px; height: 40px; }
+.rp-lightbox .rp-lb-close svg { width: 18px; height: 18px; }

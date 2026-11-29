@@ -1,0 +1,651 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' file: data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'">
+<title>Roleplay</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0e0f11;
+    --bar: #131417;
+    --panel: #111215;
+    --card: #15161a;
+    --field: #0c0d0f;
+    --raised: #1a1b1f;
+    --raised-h: #212227;
+    --line: #232429;
+    --line-2: #2e3036;
+    --line-3: #3a3c43;
+    --text: #ececee;
+    --text-2: #c2c4ca;
+    --muted: #8a8d95;
+    --faint: #5c5f67;
+    --accent: #d6b88a;
+    --accent-soft: rgba(214, 184, 138, .14);
+    --on-accent: #1a150d;
+    --primary: #ececee;
+    --primary-h: #ffffff;
+    --on-primary: #0f1012;
+    --ok: #8fcf9b;
+    --err: #f08a7e;
+    --warn: #e2bf6e;
+    --heart: #ff2e3b;
+    --bar-h: 48px;
+    --mono: "Cascadia Mono", Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
+    font: 13px/1.4 "Segoe UI", system-ui, sans-serif; overflow: hidden; -webkit-font-smoothing: antialiased; }
+  ::selection { background: var(--accent-soft); }
+  .sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+  .i { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8;
+    stroke-linecap: round; stroke-linejoin: round; }
+
+  /* ---------- верхняя панель (она же заголовок окна) ---------- */
+  #bar { position: relative; height: var(--bar-h); display: flex; align-items: center; gap: 8px;
+    padding: 0 12px 0 14px; padding-right: calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, calc(100vw - 140px)) + 10px);
+    background: var(--bar); border-bottom: 1px solid var(--line); white-space: nowrap;
+    -webkit-app-region: drag; user-select: none; }
+  #bar button, #bar select, #bar label, #bar .no-drag { -webkit-app-region: no-drag; }
+  .brand { display: flex; align-items: center; gap: 9px; padding-right: 2px; }
+  .brand .mark { width: 22px; height: 22px; color: var(--text); }
+  .brand-name { font-weight: 600; font-size: 13.5px; letter-spacing: .01em; color: var(--text); }
+  .vsep { width: 1px; height: 20px; background: var(--line-2); margin: 0 4px; flex: none; }
+
+  button, select { font: inherit; color: inherit; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 32px; padding: 0 12px;
+    border-radius: 8px; border: 1px solid var(--line-2); background: var(--raised); color: var(--text-2);
+    cursor: pointer; transition: background .12s, border-color .12s, color .12s; }
+  .btn:hover { background: var(--raised-h); border-color: var(--line-3); color: var(--text); }
+  .btn:active { transform: translateY(.5px); }
+  .btn.icon { width: 32px; padding: 0; }
+  .btn.ghost { background: transparent; border-color: transparent; color: var(--muted); }
+  .btn.ghost:hover { background: var(--raised); color: var(--text); }
+  .btn.on { background: var(--raised-h); border-color: var(--line-3); color: var(--text); }
+  .btn.on .i { color: var(--accent); }
+  .btn.primary { background: var(--primary); border-color: var(--primary); color: var(--on-primary); font-weight: 600; padding: 0 10px 0 11px; }
+  .btn.primary:hover { background: var(--primary-h); border-color: var(--primary-h); }
+  .btn.primary kbd { font: 600 10.5px/1 "Segoe UI", sans-serif; letter-spacing: .02em; color: rgba(15,16,18,.55);
+    background: rgba(15,16,18,.08); border-radius: 5px; padding: 4px 6px; margin-left: 2px; }
+  .btn.attn { border-color: rgba(214,184,138,.45); color: var(--accent); background: var(--accent-soft); }
+  .btn.attn:hover { border-color: var(--accent); color: #f0dcbb; background: rgba(214,184,138,.2); }
+  :focus { outline: none; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  /* переключатель */
+  .switch { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; color: var(--muted); padding: 0 4px; }
+  .switch input, .toggle input { position: absolute; opacity: 0; pointer-events: none; }
+  .track { position: relative; flex: none; width: 30px; height: 18px; border-radius: 9px; background: #25262b;
+    box-shadow: inset 0 0 0 1px var(--line-3); transition: background .15s, box-shadow .15s; }
+  .knob { position: absolute; top: 3px; left: 3px; width: 12px; height: 12px; border-radius: 50%; background: #8d9098;
+    transition: left .15s, background .15s; }
+  input:checked + .track { background: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+  input:checked + .track .knob { left: 15px; background: var(--on-accent); }
+  input:focus-visible + .track { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .switch:hover { color: var(--text-2); }
+  .switch input:checked ~ .switch-label { color: var(--text); }
+
+  /* параметры Perchance — одна строгая группа */
+  .params { display: flex; align-items: stretch; height: 32px; border: 1px solid var(--line-2); border-radius: 8px;
+    background: var(--raised); overflow: hidden; min-width: 0; }
+  .param { position: relative; display: flex; align-items: center; gap: 6px; padding-left: 10px; color: var(--muted);
+    min-width: 0; transition: background .12s; }
+  .param + .param { border-left: 1px solid var(--line-2); }
+  .param:hover { background: var(--raised-h); color: var(--text-2); }
+  .param .i { width: 15px; height: 15px; }
+  .param select { appearance: none; height: 100%; border: 0; background: transparent; color: var(--text);
+    padding: 0 26px 0 0; max-width: 150px; min-width: 0; text-overflow: ellipsis; cursor: pointer;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a8d95' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 10l5 5 5-5'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-size: 14px; background-position: right 8px center; }
+  .param select:focus-visible { outline: none; }
+  .param:focus-within { background: var(--raised-h); }
+  option { background: #1a1b1f; color: var(--text); }
+
+  /* строка состояния */
+  #status { flex: 1; min-width: 0; display: flex; align-items: center; gap: 9px; padding: 0 10px; color: var(--muted); }
+  #status .dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--faint); position: relative; }
+  #statusText { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  #status.busy { color: var(--text-2); }
+  #status.busy .dot { background: var(--accent); }
+  #status.busy .dot::after { content: ''; position: absolute; inset: -4px; border-radius: 50%; border: 1.5px solid var(--accent);
+    opacity: 0; animation: ping 1.4s cubic-bezier(.2,.6,.3,1) infinite; }
+  #status.ok .dot { background: var(--ok); }
+  #status.ok { color: var(--text-2); }
+  #status.error .dot { background: var(--err); }
+  #status.error { color: var(--err); }
+  #status.warn .dot { background: var(--warn); }
+  #status.warn { color: var(--text-2); }
+  #status.warn #statusText { white-space: normal; font-size: 12px; line-height: 1.3; display: -webkit-box;
+    -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  @keyframes ping { 0% { transform: scale(.6); opacity: .9; } 100% { transform: scale(1.5); opacity: 0; } }
+
+  .right { display: flex; align-items: center; gap: 6px; }
+  /* выбор языка: поверх кнопки лежит прозрачный список — клик открывает его */
+  .btn.lang { position: relative; gap: 6px; padding: 0 9px; font-size: 12px; font-weight: 600; letter-spacing: .03em; }
+  .btn.lang select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; border: 0; }
+  /* «Поддержать»: тихая кнопка, акцентное только сердце */
+  /* «Поддержать»: тихая кнопка, заметно только алое сердце — редко и плавно «бьётся» */
+  .btn.donate .i, #donateOpen .heart { color: var(--heart); fill: currentColor; }
+  .btn.donate .i { transform-origin: 50% 55%; animation: heartbeat 4.2s ease-in-out infinite; }
+  .btn.donate.on .i { animation: none; }
+  @keyframes heartbeat {
+    0%, 24%, 100% { transform: scale(1); }
+    10% { transform: scale(1.32); }
+  }
+  @media (prefers-reduced-motion: reduce) { .btn.donate .i { animation: none; } }
+
+  /* панель «Поддержать автора» */
+  .donate-text { color: var(--text-2); font-size: 12.5px; line-height: 1.55; margin: 0 0 14px; }
+  .seg { margin-bottom: 12px; }
+  .qr { display: flex; flex-direction: column; align-items: center; gap: 11px; padding: 18px 0 14px; margin-bottom: 12px;
+    border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
+  .qr img { width: 175px; height: 175px; border-radius: 8px; display: block; }
+  .qr span { color: var(--muted); font-size: 12px; }
+  .btn.primary.block { padding: 0 12px; }
+  .donate-url { display: block; text-align: center; margin-top: 10px; color: var(--faint); font: 11.5px var(--mono);
+    user-select: text; }
+
+  /* ---------- боковая панель ---------- */
+  #panel { position: absolute; top: var(--bar-h); right: 0; bottom: 0; width: 340px; background: var(--panel);
+    border-left: 1px solid var(--line); display: none; flex-direction: column; }
+  #panel.open { display: flex; }
+  .panel-head { display: flex; align-items: center; gap: 8px; padding: 12px 12px 12px 14px; border-bottom: 1px solid var(--line); }
+  .tabs, .seg { flex: 1; display: grid; grid-template-columns: 1fr 1fr; padding: 3px; gap: 3px; border-radius: 9px;
+    background: var(--field); border: 1px solid var(--line); }
+  .tab, .seg-btn { height: 28px; border: 0; border-radius: 6px; background: transparent; color: var(--muted); cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px; font-weight: 500; transition: background .12s, color .12s; }
+  .tab:hover, .seg-btn:hover { color: var(--text-2); }
+  .tab.active, .seg-btn.active { background: var(--raised-h); color: var(--text); box-shadow: 0 1px 0 rgba(255,255,255,.04) inset, 0 1px 2px rgba(0,0,0,.4); }
+  .tab .count { font-size: 11px; font-weight: 600; color: var(--muted); background: var(--raised); border-radius: 9px;
+    padding: 1px 6px; font-variant-numeric: tabular-nums; }
+  .tab.active .count { color: var(--on-accent); background: var(--accent); }
+  .tab .count:empty { display: none; }
+  .panel-body { flex: 1; overflow-y: auto; padding: 14px; }
+  .pane { display: none; }
+  .pane.active { display: block; }
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #2a2b31; border-radius: 10px; border: 3px solid transparent; background-clip: padding-box; }
+  ::-webkit-scrollbar-thumb:hover { background-color: #3a3c43; }
+  ::-webkit-scrollbar-button { display: none; height: 0; width: 0; }
+  textarea::-webkit-scrollbar-thumb { background-color: #2c2d33; }
+  ::-webkit-resizer { background: transparent; }
+
+  /* сцены */
+  .scene { border: 1px solid var(--line); border-radius: 10px; padding: 10px; margin-bottom: 10px; cursor: pointer;
+    background: var(--card); transition: border-color .12s, background .12s; }
+  .scene:hover { border-color: var(--line-3); background: #18191d; }
+  .scene-head { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+  .scene-n { font-weight: 600; color: var(--text); }
+  .scene-meta { color: var(--faint); font-size: 12px; }
+  .scene-go { margin-left: auto; width: 15px; height: 15px; color: var(--faint); transition: color .12s, transform .12s; }
+  .scene:hover .scene-go { color: var(--accent); transform: translate(1px, -1px); }
+  .scene .prev { color: var(--muted); font-size: 12px; line-height: 1.45; overflow: hidden; display: -webkit-box;
+    -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .thumbs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-top: 9px; }
+  .thumbs img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 6px; display: block; background: var(--raised); }
+  .empty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; padding: 42px 18px;
+    color: var(--muted); font-size: 12.5px; line-height: 1.5; }
+  .empty .i { width: 28px; height: 28px; stroke-width: 1.4; color: var(--faint); margin-bottom: 6px; }
+  .empty b { color: var(--text-2); font-weight: 600; font-size: 13px; }
+
+  /* настройки */
+  .group { padding: 4px 0 18px; margin-bottom: 16px; border-bottom: 1px solid var(--line); }
+  .group:last-child { border-bottom: 0; margin-bottom: 0; }
+  .group-title { font-size: 11px; font-weight: 600; letter-spacing: .09em; text-transform: uppercase; color: var(--faint);
+    margin-bottom: 12px; }
+  .field { display: block; margin-bottom: 14px; }
+  .field-label { display: flex; align-items: center; gap: 7px; color: var(--text-2); font-size: 12.5px; margin-bottom: 6px; }
+  .field-label .i { width: 14px; height: 14px; color: var(--muted); }
+  .field-label .i.good { color: var(--ok); }
+  .field-label .i.bad { color: var(--err); }
+  .field-hint { display: block; color: var(--muted); font-size: 11.5px; line-height: 1.45; margin-top: 6px; }
+  input[type=text], textarea { width: 100%; border-radius: 8px; border: 1px solid var(--line-2); background: var(--field);
+    color: var(--text); font: inherit; transition: border-color .12s, box-shadow .12s; }
+  input[type=text] { height: 34px; padding: 0 10px; }
+  textarea { padding: 8px 10px; resize: vertical; min-height: 56px; line-height: 1.45; }
+  textarea.mono { font: 12px/1.5 var(--mono); }
+  input[type=text]:hover, textarea:hover { border-color: var(--line-3); }
+  input[type=text]:focus, textarea:focus { outline: none; border-color: rgba(214,184,138,.6); box-shadow: 0 0 0 3px var(--accent-soft); }
+  ::placeholder { color: var(--faint); }
+  .preview { border: 1px dashed var(--line-3); border-radius: 8px; padding: 9px 11px; margin-bottom: 2px; }
+  .preview-label { font-size: 10.5px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--faint); margin-bottom: 4px; }
+  #requestPreview { color: var(--text-2); font-size: 12px; line-height: 1.5; word-break: break-word; }
+  .toggle { position: relative; display: flex; align-items: flex-start; gap: 12px; cursor: pointer; margin-bottom: 14px; }
+  .toggle .track { margin-top: 1px; }
+  .toggle-text { display: flex; flex-direction: column; gap: 3px; color: var(--text); font-size: 13px; }
+  .toggle-text small { color: var(--muted); font-size: 11.5px; line-height: 1.45; }
+  .btn.block { width: 100%; justify-content: flex-start; padding: 0 12px; }
+  .btn.block .grow { flex: 1; text-align: left; }
+  .stack { display: grid; gap: 6px; }
+  .btn.block kbd.key { font-size: 10px; padding: 2px 5px 1px; color: var(--muted); }
+  .keys { display: grid; gap: 8px; margin: 0 0 14px; }
+  .keys div { display: flex; align-items: center; gap: 10px; color: var(--text-2); font-size: 12.5px; }
+  .keys .k { display: flex; gap: 4px; min-width: 68px; }
+  kbd.key { font: 600 11px/1 "Segoe UI", sans-serif; color: var(--text-2); background: var(--raised); border: 1px solid var(--line-2);
+    border-bottom-width: 2px; border-radius: 5px; padding: 3px 6px 2px; }
+  .footnote { color: var(--muted); font-size: 12px; line-height: 1.5; margin: 0; }
+  .footnote b { color: var(--text-2); font-weight: 600; font-family: var(--mono); font-size: 11.5px; }
+
+  /* узкое окно: прячем подписи, но не кнопки */
+  @media (max-width: 1340px) { .brand-name { display: none; } }
+  @media (max-width: 1220px) { #pic kbd, #donate .lbl { display: none; } #donate { width: 32px; padding: 0; } }
+  @media (max-width: 1120px) {
+    #per .lbl, #gal .lbl { display: none; }
+    #per, #gal { width: 32px; padding: 0; }
+    .param select { max-width: 112px; }
+  }
+  @media (max-width: 1010px) { .param .i { display: none; } .vsep { display: none; } }
+</style>
+</head>
+<body>
+<svg class="sprite" aria-hidden="true">
+  <symbol id="i-pic" viewBox="0 0 24 24"><path d="M13 4H6.5A2.5 2.5 0 0 0 4 6.5v11A2.5 2.5 0 0 0 6.5 20h11a2.5 2.5 0 0 0 2.5-2.5V11"/><circle cx="9" cy="10" r="1.5"/><path d="M20 15.5l-3.6-3.6a1.5 1.5 0 0 0-2.1 0L6.5 19.7"/><path d="M18 2.5v5M15.5 5h5"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2.5"/><circle cx="9" cy="9.5" r="1.5"/><path d="M20 15l-4-4L7 20"/></symbol>
+  <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3.5a8.5 8.5 0 1 0 0 17c1 0 1.7-.7 1.7-1.6 0-.5-.2-.8-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.7-1.6 1.7-1.6h2a4.6 4.6 0 0 0 4.6-4.6c0-4.2-4-6.8-9-6.8z"/><circle cx="7.5" cy="11.5" r=".9"/><circle cx="10" cy="7.8" r=".9"/><circle cx="14.5" cy="7.8" r=".9"/></symbol>
+  <symbol id="i-aspect" viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="M7.5 12V9.5H10M16.5 12v2.5H14"/></symbol>
+  <symbol id="i-stack" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2"/><path d="M15.5 8.5V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7.5a2 2 0 0 0 2 2h2.5"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.5 3.5 5.3 3.5 8.5s-1.1 6-3.5 8.5c-2.4-2.5-3.5-5.3-3.5-8.5s1.1-6 3.5-8.5z"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5.5M11 18l-6-6 6-6"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h8.5M17.5 7H20M4 17h2.5M11.5 17H20"/><circle cx="15" cy="7" r="2.5"/><circle cx="9" cy="17" r="2.5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M7.5 16.5l9-9M9.5 7.5h7v7"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3.5 7.5a2 2 0 0 1 2-2h3.7l2 2.2h7.3a2 2 0 0 1 2 2v7.8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 0 1-13.4 4.6M4.5 12a7.5 7.5 0 0 1 13.4-4.6"/><path d="M18.5 3.5v4.2h-4.2M5.5 20.5v-4.2h4.2"/></symbol>
+  <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M11 3.5l1.7 4.8 4.8 1.7-4.8 1.7L11 16.5l-1.7-4.8L4.5 10l4.8-1.7z"/><path d="M18 14.5v5M15.5 17h5"/></symbol>
+  <symbol id="i-ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 12.2l2.4 2.4 4.6-4.8"/></symbol>
+  <symbol id="i-ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M8 12h8"/></symbol>
+  <symbol id="i-lang" viewBox="0 0 24 24"><path d="M3.5 5.5h9M8 3.5v2M10.5 5.5c-.8 3.6-3 6.4-6.5 8"/><path d="M5.8 9c1.1 1.9 2.7 3.4 4.7 4.3"/><path d="M12.5 20.5l3.75-9 3.75 9M13.8 17.5h4.9"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 19.2C12 19.2 4.5 14.6 4.5 9A4.3 4.3 0 0 1 12 6.2A4.3 4.3 0 0 1 19.5 9C19.5 14.6 12 19.2 12 19.2z"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M8 4.5h8a4 4 0 0 1 4 4v5a4 4 0 0 1-4 4h-5.5l-3.5 3v-3.1A4 4 0 0 1 4 13.5v-5a4 4 0 0 1 4-4z"/></symbol>
+</svg>
+
+<header id="bar">
+  <div class="brand" data-t-title="app.tagline" title="Roleplay">
+    <!-- знак программы «Блок» (тот же, что в src/assets/icon.svg, без плитки) -->
+    <svg class="mark" viewBox="38 38 180 180" aria-hidden="true">
+      <g stroke="#131417" stroke-width="10" stroke-linejoin="miter">
+        <polygon points="128,38 206,83 128,128 50,83" fill="#f2f2f3"/>
+        <polygon points="50,83 128,128 128,218 50,173" fill="#8b9099"/>
+        <polygon points="128,128 206,83 206,173 128,218" fill="#8b9099"/>
+      </g>
+      <polygon points="128,65 159,83 128,101 97,83" fill="#131417"/>
+    </svg>
+    <span class="brand-name" data-t="app.name">Roleplay</span>
+  </div>
+  <span class="vsep"></span>
+  <button id="pic" class="btn primary" data-t-title="pic.title">
+    <svg class="i"><use href="#i-pic"/></svg><span data-t="pic.btn">Picture</span><kbd>Ctrl+G</kbd>
+  </button>
+  <label class="switch" data-t-title="auto.title">
+    <input type="checkbox" id="autoPicture"><span class="track"><span class="knob"></span></span><span class="switch-label" data-t="auto.label">Auto</span>
+  </label>
+  <span class="vsep"></span>
+  <div class="params no-drag">
+    <label class="param" data-t-title="param.style"><svg class="i"><use href="#i-palette"/></svg><select id="artStyle"></select></label>
+    <label class="param" data-t-title="param.shape"><svg class="i"><use href="#i-aspect"/></svg><select id="shape"></select></label>
+    <label class="param" data-t-title="param.count"><svg class="i"><use href="#i-stack"/></svg><select id="numImages"></select></label>
+  </div>
+  <div id="status"><span class="dot"></span><span id="statusText"></span></div>
+  <div class="right">
+    <button id="donate" class="btn ghost donate" data-t-title="donate.title"><svg class="i"><use href="#i-heart"/></svg><span class="lbl" data-t="donate.btn">Support</span></button>
+    <button id="per" class="btn"><svg class="i"><use href="#i-globe"/></svg><span class="lbl">Perchance</span></button>
+    <button id="gal" class="btn" data-t-title="gal.title"><svg class="i"><use href="#i-grid"/></svg><span class="lbl" data-t="gal.btn">Gallery</span></button>
+    <button id="set" class="btn icon" data-t-title="settings.title"><svg class="i"><use href="#i-sliders"/></svg></button>
+    <!-- выбор языка: виден код языка, по клику — список языков их собственными названиями -->
+    <label id="langBtn" class="btn lang" data-t-title="lang.title">
+      <svg class="i"><use href="#i-lang"/></svg><span id="langCode">EN</span>
+      <select id="lang" aria-label="Language"></select>
+    </label>
+  </div>
+</header>
+
+<aside id="panel">
+  <div class="panel-head">
+    <div class="tabs">
+      <button class="tab" data-tab="scenes"><span data-t="tab.scenes">Scenes</span> <span class="count" id="sceneCount"></span></button>
+      <button class="tab" data-tab="settings"><span data-t="tab.settings">Settings</span></button>
+    </div>
+    <button class="btn icon ghost" id="closePanel" data-t-title="panel.close"><svg class="i"><use href="#i-x"/></svg></button>
+  </div>
+
+  <div class="panel-body">
+    <section class="pane" id="pane-scenes">
+      <div id="scenes"></div>
+    </section>
+
+    <section class="pane" id="pane-settings">
+      <div class="group">
+        <div class="group-title" data-t="grp.request">Request to Grok</div>
+        <label class="field">
+          <span class="field-label"><svg class="i"><use href="#i-chat"/></svg><span data-t="req.label">What to write to Grok to get a prompt</span></span>
+          <input type="text" id="requestText" spellcheck="false">
+        </label>
+        <label class="field">
+          <span class="field-label"><svg class="i good"><use href="#i-ok"/></svg><span data-t="wishes.label">Prompt guidelines</span></span>
+          <textarea id="promptWishes" rows="4" data-t-ph="wishes.ph"></textarea>
+          <span class="field-hint" data-t="wishes.hint"></span>
+        </label>
+        <label class="field">
+          <span class="field-label"><svg class="i bad"><use href="#i-ban"/></svg><span data-t="avoid.label">Prompt restrictions</span></span>
+          <textarea id="promptAvoid" rows="4" data-t-ph="avoid.ph"></textarea>
+          <span class="field-hint" data-t="avoid.hint"></span>
+        </label>
+        <div class="preview">
+          <div class="preview-label" data-t="preview.label">Grok will receive</div>
+          <div id="requestPreview"></div>
+        </div>
+      </div>
+
+      <div class="group">
+        <div class="group-title" data-t="grp.perchance">Perchance</div>
+        <label class="field">
+          <span class="field-label"><svg class="i"><use href="#i-minus"/></svg><span data-t="neg.label">Negative prompt</span></span>
+          <textarea id="negativePrompt" class="mono" rows="5" spellcheck="false" placeholder="bad anatomy, extra fingers, blurry"></textarea>
+          <span class="field-hint" data-t="neg.hint"></span>
+        </label>
+        <label class="toggle">
+          <input type="checkbox" id="cleanPrompt"><span class="track"><span class="knob"></span></span>
+          <span class="toggle-text"><span data-t="clean.label">Clean up Grok’s prompt</span>
+            <small data-t="clean.hint"></small></span>
+        </label>
+        <button id="recommended" class="btn block"><svg class="i"><use href="#i-sparkle"/></svg><span class="grow" data-t="rec.btn">Fill in recommended</span></button>
+      </div>
+
+      <div class="group">
+        <div class="group-title" data-t="grp.chat">Chat</div>
+        <label class="toggle">
+          <input type="checkbox" id="collapseService"><span class="track"><span class="knob"></span></span>
+          <span class="toggle-text"><span data-t="collapse.label">Collapse service messages</span>
+            <small data-t="collapse.hint"></small></span>
+        </label>
+      </div>
+
+      <div class="group">
+        <div class="group-title" data-t="grp.files">Files and pages</div>
+        <div class="stack">
+          <button id="folder" class="btn block"><svg class="i"><use href="#i-folder"/></svg><span class="grow" data-t="folder.btn">Pictures folder</span></button>
+          <button id="reloadGrok" class="btn block"><svg class="i"><use href="#i-refresh"/></svg><span class="grow" data-t="reloadGrok.btn">Reload Grok page</span><kbd class="key">F5</kbd></button>
+          <button id="reloadPer" class="btn block"><svg class="i"><use href="#i-refresh"/></svg><span class="grow" data-t="reloadPer.btn">Reload Perchance page</span></button>
+        </div>
+      </div>
+
+      <div class="group">
+        <div class="group-title" data-t="grp.keys">Keys</div>
+        <div class="keys">
+          <div><span class="k"><kbd class="key">Ctrl</kbd><kbd class="key">G</kbd></span><span data-t="keys.pic">Picture for the latest scene</span></div>
+          <div><span class="k"><kbd class="key">F5</kbd></span><span data-t="keys.reload">Reload page</span></div>
+          <div><span class="k"><kbd class="key">Esc</kbd></span><span data-t="keys.closePer">Close Perchance</span></div>
+        </div>
+        <p class="footnote" id="dataNote"></p>
+      </div>
+    </section>
+
+    <!-- «Поддержать автора»: открывается кнопкой с сердцем вверху, своей вкладки нет -->
+    <section class="pane" id="pane-donate">
+      <div class="group">
+        <div class="group-title" data-t="donate.title">Support the author</div>
+        <p class="donate-text" data-t="donate.text"></p>
+        <div class="seg" id="donateSeg">
+          <button class="seg-btn active" data-pay="boosty">Boosty</button>
+          <button class="seg-btn" data-pay="da">DonationAlerts</button>
+        </div>
+        <div class="qr">
+          <img id="donateQr" src="assets/donate-qr.svg" alt="QR" width="175" height="175" draggable="false">
+          <span data-t="donate.scan"></span>
+        </div>
+        <button id="donateOpen" class="btn primary block"><svg class="i heart"><use href="#i-heart"/></svg><span class="grow" id="donateOpenText">Open Boosty</span><svg class="i"><use href="#i-arrow"/></svg></button>
+        <span class="donate-url" id="donateUrl">boosty.to/alatreon/donate</span>
+      </div>
+    </section>
+  </div>
+</aside>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let state = null;
+let tab = localStorage.getItem('rp.panelTab') === 'settings' ? 'settings' : 'scenes';
+let lang = '';
+let statusKey = 'status.loading';   // «свой» статус панели — переводится заново при смене языка
+let lastGallery = null;
+
+// строки на языке программы (главный процесс присылает их вместе с состоянием)
+const T = (key, vars) => {
+  const s = (state && state.t && state.t[key]) || key;
+  return vars ? s.replace(/\{(\w+)\}/g, (m, k) => (vars[k] != null ? String(vars[k]) : m)) : s;
+};
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+// все надписи с атрибутами data-t (текст), data-t-title (подсказка), data-t-ph (подсказка в пустом поле)
+function applyTexts() {
+  document.documentElement.lang = lang;
+  document.title = T('app.name');
+  document.querySelectorAll('[data-t]').forEach((el) => { el.textContent = T(el.dataset.t); });
+  document.querySelectorAll('[data-t-title]').forEach((el) => { el.title = T(el.dataset.tTitle); });
+  document.querySelectorAll('[data-t-ph]').forEach((el) => { el.placeholder = T(el.dataset.tPh); });
+}
+
+// кнопка языка: короткий код на кнопке, полный список — названиями языков на них самих
+function fillLangs(s) {
+  const sel = $('lang');
+  if (!sel.options.length) {
+    for (const l of s.langs || []) {
+      const o = document.createElement('option');
+      o.value = l.code;
+      o.textContent = l.name;
+      sel.appendChild(o);
+    }
+  }
+  sel.value = s.lang;
+  const cur = (s.langs || []).find((l) => l.code === s.lang);
+  $('langCode').textContent = cur ? cur.short : String(s.lang || '').toUpperCase();
+}
+
+function fillSelect(sel, list, current) {
+  const items = (list && list.length) ? list : (current ? [{ value: current, text: current }] : []);
+  const cur = String(current || '').toLowerCase();
+  sel.innerHTML = '';
+  for (const o of items) {
+    const opt = document.createElement('option');
+    opt.value = o.value;
+    opt.textContent = o.text || o.value;
+    if (String(o.value).toLowerCase() === cur || String(o.text).toLowerCase() === cur) opt.selected = true;
+    sel.appendChild(opt);
+  }
+  const chosen = sel.options[sel.selectedIndex];
+  sel.title = chosen ? chosen.textContent : '';
+}
+
+const panelOpen = () => !!(state && state.settings && state.settings.panelOpen);
+
+function paintPanel() {
+  const open = panelOpen();
+  $('panel').classList.toggle('open', open);
+  document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('active', t.dataset.tab === tab));
+  $('pane-scenes').classList.toggle('active', tab === 'scenes');
+  $('pane-settings').classList.toggle('active', tab === 'settings');
+  $('pane-donate').classList.toggle('active', tab === 'donate');
+  $('gal').classList.toggle('on', open && tab === 'scenes');
+  $('set').classList.toggle('on', open && tab === 'settings');
+  $('donate').classList.toggle('on', open && tab === 'donate');
+}
+
+// где на самом деле лежат данные: папка data рядом с программой или %APPDATA%\Roleplay
+function renderDataNote(s) {
+  const note = $('dataNote');
+  const key = s.dataDir + '|' + lang + '|' + s.dataMode;
+  if (!s.dataDir || note.dataset.key === key) return;
+  note.dataset.key = key;
+  const b = document.createElement('b');
+  b.textContent = s.dataDir + '\\images';
+  const why = s.dataMode === 'local' ? T('data.local') : s.dataMode === 'appdata' ? T('data.appdata') : '';
+  const [before, after] = T('data.note').replace(/\s*\{why\}/, why ? ' ' + why : '').split('{path}');
+  note.replaceChildren(before || '', b, after || '');
+}
+
+function render(s) {
+  state = s;
+  if (s.lang !== lang) {
+    lang = s.lang;
+    applyTexts();
+    fillLangs(s);
+    if (statusKey) setKeyStatus(statusKey, $('status').className);
+    if (lastGallery) renderGallery(lastGallery);
+    paintPay();
+  }
+  renderDataNote(s);
+  const st = s.settings || {};
+  const o = s.options || {};
+  fillSelect($('artStyle'), o.artStyle, st.artStyle);
+  fillSelect($('shape'), o.shape, st.shape);
+  fillSelect($('numImages'), o.numImages, st.numImages);
+  if (document.activeElement !== $('requestText')) $('requestText').value = s.requestWord || '';
+  for (const k of ['promptWishes', 'promptAvoid', 'negativePrompt']) {
+    if (document.activeElement !== $(k)) $(k).value = st[k] || '';
+  }
+  $('cleanPrompt').checked = st.cleanPrompt !== false;
+  updatePreview();
+  $('collapseService').checked = !!st.collapseService;
+  $('autoPicture').checked = !!st.autoPicture;
+  paintPanel();
+  const per = $('per');
+  per.querySelector('use').setAttribute('href', s.perchanceShown ? '#i-back' : '#i-globe');
+  per.querySelector('.lbl').textContent = s.perchanceShown ? T('per.back') : T('per.btn');
+  per.title = s.perchanceShown ? T('per.backTitle') : T('per.title');
+  per.classList.toggle('attn', !!s.perchanceShown);
+  if (s.notice) setStatus({ text: s.notice, kind: 'warn' });
+  else if (!o.artStyle && statusKey === 'status.loading') setKeyStatus('status.perLoading', 'busy');
+  else if (o.artStyle && (statusKey === 'status.perLoading' || statusKey === 'status.loading')) setKeyStatus('status.ready', 'ok');
+}
+
+// статус от программы или страницы Grok — уже готовый текст
+function setStatus(s) {
+  statusKey = null;
+  $('statusText').textContent = s.text || '';
+  $('status').className = s.kind || '';
+  $('status').title = s.text || '';
+}
+// свой статус панели — по ключу, чтобы перевести его при смене языка
+function setKeyStatus(key, kind) {
+  setStatus({ text: T(key), kind });
+  statusKey = key;
+}
+
+function emptyState(icon, title, text) {
+  return `<div class="empty"><svg class="i"><use href="#${icon}"/></svg><b>${esc(title)}</b>${text ? `<span>${esc(text)}</span>` : ''}</div>`;
+}
+
+function renderGallery(g) {
+  lastGallery = g;
+  const box = $('scenes');
+  box.innerHTML = '';
+  const scenes = (g && g.scenes || []).filter((s) => s.pinned.length).slice().reverse();
+  $('sceneCount').textContent = scenes.length ? String(scenes.length) : '';
+  if (!g || !g.chatId) { box.innerHTML = emptyState('i-chat', T('gal.noChat.title'), T('gal.noChat.text')); return; }
+  if (!scenes.length) { box.innerHTML = emptyState('i-image', T('gal.none.title'), T('gal.none.text')); return; }
+  for (const s of scenes) {
+    const d = document.createElement('div');
+    d.className = 'scene';
+    d.title = T('gal.show');
+    const head = document.createElement('div'); head.className = 'scene-head';
+    const n = document.createElement('span'); n.className = 'scene-n'; n.textContent = T('gal.scene', { n: s.n });
+    const meta = document.createElement('span'); meta.className = 'scene-meta';
+    meta.textContent = T('gal.count', { n: s.pinned.length });
+    head.append(n, meta);
+    head.insertAdjacentHTML('beforeend', '<svg class="i scene-go"><use href="#i-arrow"/></svg>');
+    const prev = document.createElement('div'); prev.className = 'prev'; prev.textContent = s.preview || '';
+    const th = document.createElement('div'); th.className = 'thumbs';
+    for (const u of s.pinned) { const i = document.createElement('img'); i.src = u; i.loading = 'lazy'; th.appendChild(i); }
+    d.append(head, prev, th);
+    d.onclick = () => window.rp.scrollTo(s.id);
+    box.appendChild(d);
+  }
+}
+
+function showTab(t) {
+  tab = t;
+  if (t !== 'donate') localStorage.setItem('rp.panelTab', t); // после перезапуска — «Сцены» или «Настройки»
+  paintPanel();
+}
+
+// «Галерея» и «Настройки» открывают одну панель на нужной вкладке; повторное нажатие — закрывает
+async function openPanel(t) {
+  if (panelOpen() && tab === t) { render(await window.rp.setSetting('panelOpen', false)); return; }
+  showTab(t);
+  if (!panelOpen()) render(await window.rp.setSetting('panelOpen', true));
+  if (t === 'scenes') renderGallery(await window.rp.getGallery());
+}
+
+$('pic').onclick = () => window.rp.trigger();
+$('per').onclick = () => window.rp.togglePerchance();
+$('gal').onclick = () => openPanel('scenes');
+$('set').onclick = () => openPanel('settings');
+$('donate').onclick = () => openPanel('donate');
+
+// два способа поддержать: переключатель меняет QR-код, кнопку и адрес под ней (сами адреса — в main.js)
+const PAY = {
+  boosty: { name: 'Boosty', qr: 'assets/donate-qr.svg', url: 'boosty.to/alatreon/donate' },
+  da: { name: 'DonationAlerts', qr: 'assets/donate-qr-da.svg', url: 'donationalerts.com/r/ninteils' },
+};
+let pay = 'boosty';
+function paintPay() {
+  const p = PAY[pay];
+  document.querySelectorAll('#donateSeg .seg-btn').forEach((b) => b.classList.toggle('active', b.dataset.pay === pay));
+  $('donateQr').src = p.qr;
+  $('donateQr').alt = 'QR — ' + p.url;
+  $('donateOpenText').textContent = T('donate.open', { name: p.name });
+  $('donateUrl').textContent = p.url;
+}
+document.querySelectorAll('#donateSeg .seg-btn').forEach((b) => { b.onclick = () => { pay = b.dataset.pay; paintPay(); }; });
+$('donateOpen').onclick = () => window.rp.donate(pay);
+$('lang').onchange = async () => render(await window.rp.setSetting('lang', $('lang').value));
+$('closePanel').onclick = async () => render(await window.rp.setSetting('panelOpen', false));
+document.querySelectorAll('.tab').forEach((t) => { t.onclick = () => showTab(t.dataset.tab); });
+for (const k of ['artStyle', 'shape', 'numImages']) {
+  $(k).onchange = async () => render(await window.rp.setSetting(k, $(k).value));
+}
+// пустое поле или слово «промт» на любом языке = слово на языке программы (меняется вместе с языком)
+$('requestText').onchange = async () => {
+  render(await window.rp.setSetting('requestText', $('requestText').value.trim()));
+};
+// так программа напишет Grok (то же правило, что и в чате)
+function updatePreview() {
+  const one = (s) => String(s || '').trim().replace(/\s+/g, ' ');
+  const base = one($('requestText').value) || (state && state.requestWord) || T('req.word');
+  const parts = [];
+  if (one($('promptWishes').value)) parts.push(T('req.wishes') + ': ' + one($('promptWishes').value));
+  if (one($('promptAvoid').value)) parts.push(T('req.avoid') + ': ' + one($('promptAvoid').value));
+  $('requestPreview').textContent = T('quote', { text: parts.length ? `${base} (${parts.join('; ')})` : base });
+}
+for (const k of ['promptWishes', 'promptAvoid']) {
+  $(k).oninput = updatePreview;
+  $(k).onchange = async () => render(await window.rp.setSetting(k, $(k).value.trim()));
+}
+$('negativePrompt').onchange = async () => render(await window.rp.setSetting('negativePrompt', $('negativePrompt').value.trim()));
+$('cleanPrompt').onchange = async () => render(await window.rp.setSetting('cleanPrompt', $('cleanPrompt').checked));
+$('recommended').onclick = async () => {
+  render(await window.rp.applyRecommended());
+  setStatus({ text: T('rec.done'), kind: 'ok' });
+};
+$('requestText').oninput = updatePreview;
+$('collapseService').onchange = async () => render(await window.rp.setSetting('collapseService', $('collapseService').checked));
+$('autoPicture').onchange = async () => {
+  const on = $('autoPicture').checked;
+  render(await window.rp.setSetting('autoPicture', on));
+  setStatus(on ? { text: T('auto.on'), kind: 'ok' } : { text: T('auto.off'), kind: '' });
+};
+$('folder').onclick = () => window.rp.openFolder();
+$('reloadGrok').onclick = () => window.rp.reloadGrok();
+$('reloadPer').onclick = () => window.rp.reloadPerchance();
+
+window.rp.on('state', render);
+window.rp.on('status', setStatus);
+window.rp.on('gallery', renderGallery);
+window.rp.getState().then(render);
+window.rp.getGallery().then(renderGallery);
+</script>
+</body>
+</html>
