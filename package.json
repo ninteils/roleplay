@@ -1,0 +1,15 @@
+{
+  "name": "roleplay",
+  "productName": "Roleplay",
+  "version": "1.0.0",
+  "description": "Ролевые чаты с Grok и картинки Perchance в одном окне (неофициальная программа)",
+  "main": "src/main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "build": "powershell -NoProfile -ExecutionPolicy Bypass -File tools/build.ps1"
+  },
+  "devDependencies": {
+    "electron": "45.4.1"
+  }
+}
