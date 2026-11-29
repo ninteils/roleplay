@@ -1,0 +1,4 @@
+# Подсказка приложению itch (itch.io app): какой файл запускать
+[[actions]]
+name = "play"
+path = "Roleplay.exe"

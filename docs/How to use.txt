@@ -1,0 +1,128 @@
+﻿ROLEPLAY — your Grok chat and Perchance pictures in one window
+==============================================================
+
+Unofficial app. Not affiliated with or endorsed by xAI (Grok) or Perchance.
+You need your own Grok account (a free one works).
+
+START
+  1. Unpack the archive to any folder: right-click the archive → “Extract All…”.
+     The app won’t run straight from the archive — it will ask you to unpack it.
+  2. Run Roleplay.exe.
+     If Windows shows a blue “Windows protected your PC” window, click “More info”,
+     then “Run anyway”. This happens with every app that has no paid code signature.
+  Tip: right-click Roleplay.exe → “Send to” → “Desktop (create shortcut)”.
+
+FIRST TIME
+  1. Sign in to YOUR Grok account right in the app window (“Sign in” on the Grok page).
+     The sign-in is remembered on your computer only.
+     If Google sign-in doesn’t work, sign in with e-mail or with X.
+  2. Open the roleplay chat you want (or start a new one).
+
+LANGUAGE
+  The app uses your Windows language automatically. To change it, use the button with
+  the language code (for example, EN) at the top right. 14 languages are available:
+  English, Русский, Українська, Deutsch, Français, Español, Italiano,
+  Português (Brasil), Polski, Türkçe, 日本語, 한국어, 简体中文, 繁體中文.
+  The word the app uses to ask Grok for a prompt (prompt, промт, 提示词…) changes
+  with the language, unless you typed your own.
+
+MAKING PICTURES
+  • When Grok has written a scene, press “Picture” right under its reply (or at the top
+    left, or Ctrl+G). The app asks Grok for a “prompt” in a separate message, takes the
+    prompt from the reply and sends it to Perchance. In 10–40 seconds the pictures
+    appear under the scene.
+  • The “Auto” switch at the top — pictures after every Grok reply. The order is always:
+    Grok finishes the reply → the app asks for a prompt in a separate message →
+    Grok writes the prompt → Perchance draws. If you are already typing, the app waits
+    until the input field is empty. Note: every turn uses 2 Grok messages.
+    The chat doesn’t scroll while this happens. When the pictures are ready, a
+    “↓ Pictures ready” label appears at the bottom — click it to jump to them.
+  • Click pictures you like (a check mark appears), then “Pin selected”.
+    Marked pictures stay under the message, the rest disappear.
+  • “Again” — new pictures from the same prompt (marked ones stay).
+  • “Remove” — remove the candidates without pinning anything.
+  • Click a pinned picture to view it large: arrows or ← → to browse,
+    the cross, Esc or a click on the background to close.
+  • “Unpin” (shown on hover) — remove a pinned picture.
+  • “Prompt” under the pictures — edit the prompt and press “Draw from this prompt”.
+  • The “Prompt · scene N” line in the chat — show/hide the prompt request and reply.
+
+TOP BAR
+  It is also the window title bar: drag it by an empty spot, double-click to maximize;
+  the minimize / maximize / close buttons are on the right.
+  Style / shape / count — the same settings as on the Perchance site.
+  The dot before the status line: green — ready, blinking gold — Perchance is drawing,
+  yellow — your attention is needed, red — error.
+  “Perchance” — show the Perchance page (Esc or “Back to chat” to return).
+  “Gallery” — side panel, “Scenes” tab: all pinned pictures of this chat
+  (click a scene to jump to it in the chat).
+  The sliders button next to “Gallery” — the same panel, “Settings” tab:
+     – what to write to Grok to get a prompt (by default “prompt” in your language);
+     – Prompt guidelines and Prompt restrictions — added to the request:
+       “prompt (keep in mind: …; avoid: …)”, and Grok writes the prompt accordingly;
+     – Negative prompt — goes straight to Perchance (what must not be in the picture).
+       In English, comma-separated, WITHOUT the word “no”. This is the main tool
+       against deformed hands and bodies;
+     – “Clean up Grok’s prompt” — removes phrases like “perfect hands”, “5 fingers”,
+       “no artifacts” from the prompt (they only get in the way);
+     – “Fill in recommended” — fills in tested values;
+     – collapse service messages or not;
+     – pictures folder.
+  All guideline fields are empty by default — fill them in yourself or press
+  “Fill in recommended”.
+  Tips: for full-body characters use the Portrait shape, not Square; the simpler the
+  pose, the fewer mistakes; it’s often easier to get a good picture with “Again” than
+  by editing the prompt.
+
+IF PERCHANCE ASKS FOR A CHECK
+  Sometimes Perchance checks that you are human. If pictures take too long, the app
+  shows the Perchance page by itself — complete the check if you see it, and wait.
+  Then press “Back to chat”.
+
+WHERE THINGS ARE STORED
+  Everything of yours stays on your computer, in the “data” folder next to Roleplay.exe.
+  The app creates it by itself on the first run, you don’t need to do anything:
+    images\<chat>\  — pinned pictures (ordinary .jpg/.png files)
+    unpinned\       — unpinned pictures (never deleted for good)
+    chats\          — which pictures belong to which scenes
+    settings.json   — settings
+    log.txt         — log (useful if something breaks)
+    profile\        — your Grok and Perchance sign-in
+  The exact pictures path is shown in the app: at the bottom of the “Settings” tab.
+  If the app folder is somewhere files can’t be saved (for example, Program Files),
+  the app tells you once and keeps everything in %APPDATA%\Roleplay.
+
+  ⚠ The data folder holds your Grok sign-in. Want to share the app with a friend?
+    Send them the original archive, not your app folder.
+
+UPDATING
+  Unpack the new version’s archive into the same folder, over the old one, replacing files.
+  There is no data folder in the archive, so yours stays in place: sign-in, pictures and
+  settings are kept.
+  If you unpacked to a new place, just move the data folder there from the old one.
+
+PRIVACY
+  The app sends nothing to its author and nowhere except grok.com and perchance.org
+  themselves (like a normal browser). Your chats are stored by Grok in your account,
+  just like on the website.
+
+UNINSTALL
+  Delete the app folder (together with the data folder inside — your sign-in and pictures).
+  If the app said it keeps data in %APPDATA%\Roleplay, delete that folder too.
+
+IMPORTANT
+  • You use Grok and Perchance under their terms. The app sends messages to your Grok
+    chat by itself (the prompt request) — xAI may consider this against its rules.
+    Use at your own risk.
+  • The app always adds “child, childlike, underage” to the negative prompt
+    (no children in pictures), even if the negative prompt field is empty.
+  • Pictures are visible only in this app: they won’t appear in regular Grok.
+  • Pictures are tied to a specific version of Grok’s reply. If you regenerate the reply,
+    the new version has no pictures yet; the old ones come back if you switch back.
+  • In a long chat Grok keeps only the latest messages on the page and loads older ones
+    as you scroll. Pictures of an old scene appear when you scroll to it. The “Picture”
+    button is only under the latest reply; if you are far up, Ctrl+G first takes you back
+    to the latest reply.
+  • F5 — reload the page. Ctrl+Shift+I — developer tools.
+  • If Grok changes its site and the app stops working, tell the author on the app’s
+    page. You can attach log.txt (it contains your prompts — look through it first).
