@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <!-- «Блок» для 16–24 px: плитка во весь размер, куб крупнее, зазоры шире, без выреза (все рёбра = 100) -->
+  <rect x="0" y="0" width="256" height="256" rx="52" fill="#0f1012"/>
+  <g stroke="#0f1012" stroke-width="18" stroke-linejoin="miter">
+    <polygon points="128,28 215,78 128,128 41,78" fill="#f4f4f5"/>
+    <polygon points="41,78 128,128 128,228 41,178" fill="#8e939c"/>
+    <polygon points="128,128 215,78 215,178 128,228" fill="#8e939c"/>
+  </g>
+</svg>

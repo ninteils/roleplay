@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <!-- «Блок»: изометрический куб из трёх граней с ровными зазорами; вырез в верхней грани — её копия в масштабе 0.4 -->
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#141518"/>
+      <stop offset="1" stop-color="#0a0b0c"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="240" height="240" rx="52" fill="url(#tile)"/>
+  <rect x="8.75" y="8.75" width="238.5" height="238.5" rx="51.25" fill="none" stroke="#ffffff" stroke-opacity=".09" stroke-width="1.5"/>
+  <g stroke="#0d0e10" stroke-width="7" stroke-linejoin="miter">
+    <polygon points="128,38 206,83 128,128 50,83" fill="#f2f2f3"/>
+    <polygon points="50,83 128,128 128,218 50,173" fill="#8b9099"/>
+    <polygon points="128,128 206,83 206,173 128,218" fill="#8b9099"/>
+  </g>
+  <polygon points="128,65 159,83 128,101 97,83" fill="#0d0e10"/>
+</svg>
